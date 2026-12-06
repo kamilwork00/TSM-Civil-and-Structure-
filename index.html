@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Monthly Chute Inspection Dashboard - November 2026</title>
+<title>Monthly Chute Inspection Dashboard</title>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#182230;--muted:#667085;--line:#e5e9f0;--blue:#2563eb;--green:#15803d;--red:#dc2626;--amber:#d97706}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 Arial,Helvetica,sans-serif;color:var(--ink)}
@@ -47,11 +47,11 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding-top:22px}
 <header>
   <div class="eyebrow">Civil &amp; Structural · Monthly Inspection</div>
   <h1>Chute Inspection Dashboard</h1>
-  <p>November 2026 · Inspection date: 1 November 2026</p>
+  <p id="monthHeading">November 2026 · Monthly inspection</p>
 </header>
 <main class="wrap">
   <div class="topline">
-    <span class="pill">19 equipment / locations inspected</span>
+    <span class="pill" id="totalPill">19 equipment / locations inspected</span>
     <span class="small">Inspection overview and maintenance follow-up</span>
   </div>
 
@@ -65,26 +65,27 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding-top:22px}
   <section class="grid">
     <div class="card">
       <h2>Inspection status</h2>
-      <div class="chartrow"><div class="chartlabel">OK</div><div class="barbg"><div class="bar green" style="width:42.1%"></div></div><div class="chartnum">8</div></div>
-      <div class="chartrow"><div class="chartlabel">Maintenance</div><div class="barbg"><div class="bar red" style="width:47.4%"></div></div><div class="chartnum">9</div></div>
-      <div class="chartrow"><div class="chartlabel">Monitor</div><div class="barbg"><div class="bar amber" style="width:10.5%"></div></div><div class="chartnum">2</div></div>
-      <div class="insight"><strong>Key observation:</strong> 11 locations (58%) require maintenance or monitoring follow-up.</div>
+      <div class="chartrow"><div class="chartlabel">OK</div><div class="barbg"><div class="bar green" id="okBar" style="width:42.1%"></div></div><div class="chartnum" id="okCount">8</div></div>
+      <div class="chartrow"><div class="chartlabel">Maintenance</div><div class="barbg"><div class="bar red" id="maintBar" style="width:47.4%"></div></div><div class="chartnum" id="maintCount">9</div></div>
+      <div class="chartrow"><div class="chartlabel">Monitor</div><div class="barbg"><div class="bar amber" id="monitorBar" style="width:10.5%"></div></div><div class="chartnum" id="monitorCount">2</div></div>
+      <div class="insight" id="keyInsight"><strong>Key observation:</strong> 11 locations (58%) require maintenance or monitoring follow-up.</div>
     </div>
     <div class="card">
       <h2>Key maintenance findings</h2>
-      <div class="chartrow"><div class="chartlabel">TIVAR worn / thinning</div><div class="barbg"><div class="bar red" style="width:100%"></div></div><div class="chartnum">10</div></div>
-      <div class="chartrow"><div class="chartlabel">Rubber / impact curtain</div><div class="barbg"><div class="bar amber" style="width:40%"></div></div><div class="chartnum">4</div></div>
-      <div class="chartrow"><div class="chartlabel">Sand clearance</div><div class="barbg"><div class="bar amber" style="width:10%"></div></div><div class="chartnum">1</div></div>
+      <div class="chartrow"><div class="chartlabel">TIVAR worn / thinning</div><div class="barbg"><div class="bar red" id="tivarBar" style="width:100%"></div></div><div class="chartnum" id="tivarCount">10</div></div>
+      <div class="chartrow"><div class="chartlabel">Rubber / impact curtain</div><div class="barbg"><div class="bar amber" id="curtainBar" style="width:40%"></div></div><div class="chartnum" id="curtainCount">4</div></div>
+      <div class="chartrow"><div class="chartlabel">Sand clearance</div><div class="barbg"><div class="bar amber" id="sandBar" style="width:10%"></div></div><div class="chartnum" id="sandCount">1</div></div>
       <p class="small">Counts are based on the inspection notes; one location may have more than one finding.</p>
     </div>
   </section>
 
   <section class="card">
     <div class="actions">
-      <div><h2 style="margin-bottom:3px">Inspection register</h2><div class="small">Search equipment, filter by status, and print the register.</div></div>
+      <div><h2 style="margin-bottom:3px">Inspection register</h2><div class="small">Search equipment, filter by status, and print the register.</div><div class="small" id="syncStatus" role="status">Connecting to Google Sheets…</div></div>
       <button onclick="window.print()">Print / Save as PDF</button>
     </div>
     <div class="controls">
+      <select id="monthSelector" aria-label="Select inspection month"><option value="2026-11">November 2026</option><option value="2026-12">December 2026</option></select>
       <input id="search" type="search" placeholder="Search equipment or finding..." aria-label="Search inspection register">
       <select id="statusFilter" aria-label="Filter by status">
         <option value="all">All statuses</option><option value="OK">OK</option><option value="Maintenance">Maintenance</option><option value="Monitor">Monitor</option>
@@ -107,42 +108,129 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding-top:22px}
       <li style="margin:8px 0"><strong>Monitor condition:</strong> Check TIVAR thickness at CY404 A and CY404 B during the next inspection.</li>
     </ol>
   </section>
-  <footer>Monthly Checklist · November 2026</footer>
+  <footer id="dashboardFooter">Monthly Checklist · November 2026</footer>
 </main>
 <script>
-const records = [
+// Add each month's published Google Sheets CSV URL here.
+// December is ready to be connected once its tab has been published as CSV.
+const MONTH_SOURCES = {
+  '2026-11': { label: 'November 2026', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRabotcdqer1_52Uik03EzNlz2hlLOOdOK1s3JgOgRgHxMvCoyDeQdesJW--_ProSyghLYnryGc3M_7/pub?gid=0&single=true&output=csv' },
+  '2026-12': { label: 'December 2026', url: '' }
+};
+const fallbackRecords = [
 [1,"Tripper Car CV302","Rubber curtain and TIVAR worn out at west side","Maintenance"],
 [2,"CV302 Tail Chute","No defects observed","OK"],
 [3,"Trash Screen","Impact curtain inside TS worn out; TIVAR requires maintenance due to sand clearance","Maintenance"],
-[4,"SC302 A","No defects observed","OK"],
-[5,"SC302 B","No defects observed","OK"],
-[6,"SC302 C","No defects observed","OK"],
-[7,"SC302 D","No defects observed","OK"],
-[8,"SC303","No defects observed","OK"],
+[4,"SC302 A","No defects observed","OK"],[5,"SC302 B","No defects observed","OK"],[6,"SC302 C","No defects observed","OK"],[7,"SC302 D","No defects observed","OK"],[8,"SC303","No defects observed","OK"],
 [9,"SU401","TIVAR worn out at reflector and zig-zag plate","Maintenance"],
 [10,"HPGR CV403 Discharge Chute","TIVAR and rubber curtain worn out","Maintenance"],
-[11,"Chute CV404","TIVAR Section 1 worn out","Maintenance"],
-[12,"SC401 A Chute","No defects observed","OK"],
-[13,"SC401 B Chute","No defects observed","OK"],
-[14,"SC401 C Chute","TIVAR worn out; rubber liner in good condition","Maintenance"],
-[15,"HPGR Hopper","TIVAR at reflector worn out","Maintenance"],
-[16,"CY404 A","TIVAR thinning","Monitor"],
-[17,"CY404 B","TIVAR thinning","Monitor"],
-[18,"Surge Bin CV402","TIVAR worn out","Maintenance"],
+[11,"Chute CV404","TIVAR Section 1 worn out","Maintenance"],[12,"SC401 A Chute","No defects observed","OK"],[13,"SC401 B Chute","No defects observed","OK"],
+[14,"SC401 C Chute","TIVAR worn out; rubber liner in good condition","Maintenance"],[15,"HPGR Hopper","TIVAR at reflector worn out","Maintenance"],
+[16,"CY404 A","TIVAR thinning","Monitor"],[17,"CY404 B","TIVAR thinning","Monitor"],[18,"Surge Bin CV402","TIVAR worn out","Maintenance"],
 [19,"CY405","Rubber curtain worn out; TIVAR at reflector worn out","Maintenance"]
 ];
-const tbody=document.getElementById('register');
+let records = fallbackRecords.slice();
+const tbody = document.getElementById('register');
+const norm = v => String(v ?? '').trim().toLowerCase().replace(/[^a-z0-9]+/g,' ');
+function parseCSV(text){
+  const rows=[]; let row=[], cell='', quoted=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i], n=text[i+1];
+    if(c==='"' && quoted && n==='"'){cell+='"';i++;}
+    else if(c==='"'){quoted=!quoted;}
+    else if(c===',' && !quoted){row.push(cell);cell='';}
+    else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(x=>x.trim()!==''))rows.push(row);row=[];cell='';}
+    else cell+=c;
+  }
+  if(cell.length||row.length){row.push(cell);if(row.some(x=>x.trim()!==''))rows.push(row);}
+  return rows;
+}
+function findCol(headers, tests){return headers.findIndex(h=>tests.some(t=>t.test(norm(h))));}
+function loadCSV(csv){
+  const rows=parseCSV(csv.replace(/^\uFEFF/,''));
+  if(rows.length<2) throw new Error('The published sheet is empty or has no data rows.');
+  const h=rows[0];
+  const eq=findCol(h,[/equipment/,/location/,/^asset$/, /chute/]);
+  const finding=findCol(h,[/finding/,/observation/,/defect/,/remark/,/condition/]);
+  const status=findCol(h,[/status/,/condition status/,/inspection result/]);
+  const no=findCol(h,[/^no$/, /serial/, /item no/]);
+  if(eq<0||finding<0) throw new Error('Could not identify the Equipment / Location and Inspection Findings columns. Please check the header row.');
+  const out=[];
+  rows.slice(1).forEach((r,i)=>{
+    const equipment=(r[eq]||'').trim(), detail=(r[finding]||'').trim();
+    if(!equipment&&!detail)return;
+    let st=status>=0?(r[status]||'').trim():'';
+    if(/^ok|good|satisfactory$/i.test(st)) st='OK';
+    else if(/monitor|watch/i.test(st)) st='Monitor';
+    else if(/maint|repair|replace|rectif/i.test(st)) st='Maintenance';
+    else if(!st){st=/\b(thinning|monitor)\b/i.test(detail)?'Monitor':/\b(ok|no defect|no defects|good condition)\b/i.test(detail)?'OK':'Maintenance';}
+    if(!['OK','Monitor','Maintenance'].includes(st)) st='Maintenance';
+    out.push([no>=0?(r[no]||String(i+1)).trim():String(i+1),equipment,detail||'No findings recorded',st]);
+  });
+  if(!out.length) throw new Error('No inspection records were found in the published tab.');
+  return out;
+}
+function setBar(id,count,total){document.getElementById(id).style.width=(total?count/total*100:0)+'%';}
+function updateSummary(){
+  const total=records.length, ok=records.filter(r=>r[3]==='OK').length, maint=records.filter(r=>r[3]==='Maintenance').length, monitor=records.filter(r=>r[3]==='Monitor').length;
+  document.getElementById('totalPill').textContent=total+' equipment / locations inspected';
+  document.getElementById('okMetric').textContent=ok; document.getElementById('maintMetric').textContent=maint; document.getElementById('monitorMetric').textContent=monitor;
+  document.getElementById('okPct').textContent=(total?Math.round(ok/total*100):0)+'% of inspected';
+  document.getElementById('maintPct').textContent=(total?Math.round(maint/total*100):0)+'% of inspected';
+  document.getElementById('monitorPct').textContent=(total?Math.round(monitor/total*100):0)+'% of inspected';
+  [['okBar',ok],['maintBar',maint],['monitorBar',monitor]].forEach(([id,n])=>setBar(id,n,total));
+  document.getElementById('okCount').textContent=ok; document.getElementById('maintCount').textContent=maint; document.getElementById('monitorCount').textContent=monitor;
+  document.getElementById('keyInsight').innerHTML='<strong>Key observation:</strong> '+(maint+monitor)+' locations ('+(total?Math.round((maint+monitor)/total*100):0)+'%) require maintenance or monitoring follow-up.';
+  const tivar=records.filter(r=>/tivar/i.test(r[2])).length;
+  const curtain=records.filter(r=>/rubber|impact curtain/i.test(r[2])).length;
+  const sand=records.filter(r=>/sand clearance|sand build|sand accumulation/i.test(r[2])).length;
+  const max=Math.max(tivar,curtain,sand,1);
+  [['tivarBar',tivar],['curtainBar',curtain],['sandBar',sand]].forEach(([id,n])=>setBar(id,n,max));
+  document.getElementById('tivarCount').textContent=tivar; document.getElementById('curtainCount').textContent=curtain; document.getElementById('sandCount').textContent=sand;
+}
 function render(){
  const q=document.getElementById('search').value.toLowerCase();
  const f=document.getElementById('statusFilter').value;
  const filtered=records.filter(r=>(f==='all'||r[3]===f)&&r.slice(1,3).join(' ').toLowerCase().includes(q));
- tbody.innerHTML=filtered.length?filtered.map(r=>`<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td>${r[2]}</td><td><span class="status ${r[3].toLowerCase()}">${r[3]}</span></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No matching inspection records.</td></tr>';
+ tbody.innerHTML=filtered.length?filtered.map(r=>`<tr><td>${escapeHTML(r[0])}</td><td><strong>${escapeHTML(r[1])}</strong></td><td>${escapeHTML(r[2])}</td><td><span class="status ${r[3].toLowerCase()}">${r[3]}</span></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No matching inspection records.</td></tr>';
  document.getElementById('resultCount').textContent=`Showing ${filtered.length} of ${records.length} locations`;
 }
-function resetFilters(){document.getElementById('search').value='';document.getElementById('statusFilter').value='all';render()}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function resetFilters(){document.getElementById('search').value='';document.getElementById('statusFilter').value='all';render();}
 document.getElementById('search').addEventListener('input',render);
 document.getElementById('statusFilter').addEventListener('change',render);
-render();
+async function refreshFromSheet(){
+ const statusEl=document.getElementById('syncStatus');
+ const monthKey=document.getElementById('monthSelector').value;
+ const month=MONTH_SOURCES[monthKey];
+ const label=month?.label || monthKey;
+ document.getElementById('monthHeading').textContent=label+' · Monthly inspection';
+ document.getElementById('dashboardFooter').textContent='Monthly Checklist · '+label;
+ document.title='Monthly Chute Inspection Dashboard - '+label;
+ document.getElementById('search').value='';
+ document.getElementById('statusFilter').value='all';
+ if(!month || !month.url){
+  records=[]; updateSummary(); render();
+  statusEl.textContent=label+' has not been connected yet. Publish the '+label+' sheet tab as CSV, then add its URL in MONTH_SOURCES.';
+  return;
+ }
+ statusEl.textContent='Loading '+label+' data from Google Sheets…';
+ try{
+  const response=await fetch(month.url+(month.url.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'});
+  if(!response.ok) throw new Error('Google Sheets returned HTTP '+response.status+'.');
+  const csv=await response.text();
+  if(csv.trim().startsWith('<')) throw new Error('Google Sheets returned a web page instead of CSV. Check that the tab is published to the web.');
+  records=loadCSV(csv); updateSummary(); render();
+  statusEl.textContent='Live '+label+' data loaded from Google Sheets · Last refreshed: '+new Date().toLocaleString();
+ }catch(err){
+  records=monthKey==='2026-11'?fallbackRecords.slice():[];
+  updateSummary(); render();
+  statusEl.textContent='Could not load '+label+' live data. '+(monthKey==='2026-11'?'Showing saved November sample data. ':'')+err.message;
+ }
+}
+document.getElementById('monthSelector').addEventListener('change',refreshFromSheet);
+document.getElementById('monthSelector').value='2026-11';
+updateSummary(); render(); refreshFromSheet();
 </script>
 </body>
 </html>
