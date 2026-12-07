@@ -6,113 +6,133 @@
 <title>C&amp;S TSM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#e8ebe9; --panel:#fff; --ink:#1b2a2f; --muted:#5d6d72; --line:#d3d9d6;
-    --head:#1f3a40; --head2:#2b4a51;
-    --ok:#2c7a58; --ok-bg:#dcefe6; --act:#b86e00; --act-bg:#fdecc8; --amber:#e8a317;
-    --bad:#a8362b; --bad-bg:#f8dcd8; --prog:#255f8a; --prog-bg:#dbe9f4; --neu:#4a5a5f; --neu-bg:#e6eaea;
-    --radius:6px;
+    --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --mut:#6e6e73; --line:#e8e8ed; --blue:#0071e3;
+    --g:#34c759; --o:#ff9f0a; --r:#ff3b30;
+    --ok:#1b7a37; --act:#a65c00; --bad:#c4281c; --prog:#0058b8;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Barlow",system-ui,sans-serif}
-  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-  button{font-family:inherit}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.47 var(--font);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+  button,input,select{font-family:inherit;letter-spacing:inherit}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
-  .bar{position:sticky;top:0;z-index:20;background:var(--head);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px}
-  .iconbtn{background:transparent;border:1px solid #5c7c83;border-radius:var(--radius);color:#fff;width:42px;height:42px;display:grid;place-items:center;cursor:pointer}
-  .iconbtn:hover{background:var(--head2)}
-  .brand{font:700 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
-  .pagename{color:#b9cbcf;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .refresh{font:600 14px "Barlow",sans-serif;color:#fff;background:transparent;border:1px solid #5c7c83;border-radius:var(--radius);padding:9px 12px;cursor:pointer}
-  .refresh:hover{background:var(--head2)}
-  #scrim{position:fixed;inset:0;background:rgba(10,20,22,.5);z-index:30}
+  /* ---------- global nav (dark, translucent) ---------- */
+  .bar{position:sticky;top:0;z-index:20;height:52px;background:rgba(29,29,31,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:#f5f5f7;display:flex;align-items:center;gap:12px;padding:0 14px}
+  .iconbtn{background:transparent;border:0;border-radius:50%;color:#f5f5f7;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
+  .iconbtn:hover{background:rgba(255,255,255,.14)}
+  .brand{font-weight:600;font-size:17px;letter-spacing:-.02em}
+  .pagename{color:#a1a1a6;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .refresh{font-size:14px;font-weight:500;color:#2997ff;background:transparent;border:0;border-radius:980px;padding:8px 14px;cursor:pointer}
+  .refresh:hover{background:rgba(255,255,255,.12)}
+
+  /* ---------- menu ---------- */
+  #scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:30}
   #scrim[hidden]{display:none}
-  #drawer{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:85vw;background:var(--head);color:#fff;z-index:40;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s;display:flex;flex-direction:column;padding:16px 0}
+  #drawer{position:fixed;top:0;left:0;bottom:0;width:380px;max-width:92vw;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);z-index:40;transform:translateX(-102%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility .32s;padding:10px 14px 24px;overflow-y:auto}
   #drawer.open{transform:none;visibility:visible}
-  #drawer h2{margin:0 20px 12px;font:700 28px "Barlow Condensed",sans-serif}
-  #drawer .nav{display:flex;flex-direction:column}
-  #drawer .nav button{text-align:left;background:none;border:0;border-left:4px solid transparent;color:#d8e4e6;padding:14px 20px;font:500 16px/1.3 "Barlow",sans-serif;cursor:pointer}
-  #drawer .nav button small{display:block;color:#9db5ba;font-size:13px}
-  #drawer .nav button:hover{background:var(--head2)}
-  #drawer .nav button[aria-current="page"]{border-left-color:var(--amber);background:#17302f;color:#fff;font-weight:600}
-  @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+  #drawer .top{display:flex;justify-content:space-between;align-items:center;height:42px}
+  #drawer .top .iconbtn{color:var(--ink)} #drawer .top .iconbtn:hover{background:rgba(0,0,0,.06)}
+  #drawer .top span{font-weight:600;font-size:17px;padding-left:10px}
+  #drawer .nav{margin-top:18px;display:flex;flex-direction:column;padding:0 10px}
+  #drawer .nav button{text-align:left;background:none;border:0;color:var(--ink);padding:14px 0;font-size:28px;line-height:1.14;font-weight:600;letter-spacing:-.025em;cursor:pointer;border-bottom:1px solid var(--line)}
+  #drawer .nav button small{display:block;margin-top:4px;color:var(--mut);font-size:15px;font-weight:400;letter-spacing:-.01em}
+  #drawer .nav button:hover{color:var(--blue)}
+  #drawer .nav button[aria-current="page"]{color:var(--blue)}
+  @media (prefers-reduced-motion:reduce){#drawer{transition:none} .fade{animation:none!important}}
 
-  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 48px}
-  .pagehead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:4px 0 12px}
-  .pagehead h1{margin:0;font:700 30px/1.1 "Barlow Condensed",sans-serif}
-  .pagehead p{margin:2px 0 0;color:var(--muted)}
-  .notice{margin:0 0 12px;padding:10px 14px;background:var(--act-bg);border-left:4px solid var(--amber);border-radius:3px;font-size:14px}
-  .notice.err{background:var(--bad-bg);border-left-color:var(--bad)}
-  .grid{display:grid;grid-template-columns:320px 1fr;gap:16px}
+  /* ---------- page ---------- */
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 22px 90px}
+  .fade{animation:fade .4s ease both} @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .pagehead{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin:0 0 28px}
+  .pagehead h1{margin:0;font-size:clamp(30px,5vw,48px);line-height:1.08;font-weight:700;letter-spacing:-.035em}
+  .pagehead p{margin:6px 0 0;color:var(--mut);font-size:19px;letter-spacing:-.015em}
+  .notice{margin:0 0 18px;padding:14px 18px;background:#fff4d6;border-radius:14px;font-size:14px;color:#6b4a00}
+  .notice.err{background:#ffe3e0;color:#8c1a11}
+  .grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+  .grid.rev{grid-template-columns:minmax(0,1fr) 300px}
+  .grid>*,.three>*{min-width:0}
   .stack{display:grid;gap:16px;align-content:start}
-  @media (max-width:860px){.grid{grid-template-columns:1fr}}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-  .panel h2{margin:0 0 12px;font:600 19px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+  @media (max-width:900px){.grid,.grid.rev{grid-template-columns:minmax(0,1fr)}}
+  .panel{background:var(--card);border-radius:18px;padding:24px}
+  .panel h2{margin:0 0 16px;font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.022em}
 
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;text-align:center}
-  .kpi{border:1px solid var(--line);border-radius:var(--radius);padding:8px 4px;background:#fff}
-  .kpi strong{display:block;font:700 28px/1.1 "Barlow Condensed",sans-serif}
-  .kpi span{font-size:12.5px;color:var(--muted)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+  .kpi{background:var(--card);border-radius:18px;padding:18px 18px 16px}
+  .kpi strong{display:block;font-size:38px;line-height:1.05;font-weight:600;letter-spacing:-.035em}
+  .kpi span{display:block;margin-top:4px;font-size:13.5px;color:var(--mut);letter-spacing:-.008em}
   .kpi.ok strong{color:var(--ok)} .kpi.act strong{color:var(--act)} .kpi.bad strong{color:var(--bad)} .kpi.prog strong{color:var(--prog)}
+  .kpi.yel strong{color:#8a6a00} .kpi.org strong{color:#c0620a} .kpi.pnk strong{color:#b3173f}
+  .panel .kpi{background:var(--bg);padding:14px 14px 12px} .panel .kpi strong{font-size:30px}
 
-  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{font:600 14px "Barlow",sans-serif;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-  .chip[aria-pressed="true"]{background:var(--head);color:#fff;border-color:var(--head)}
-  .search,.sel{font:400 15px "Barlow",sans-serif;padding:7px 12px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--ink)}
-  .search{flex:1;min-width:160px} .sel{font-weight:600;min-width:170px}
-  .navbtn{font:600 16px "Barlow",sans-serif;padding:7px 12px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;cursor:pointer}
-  .navbtn:disabled{opacity:.35;cursor:default}
-  .monthpick{display:flex;gap:6px}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:14px;font-weight:500;padding:7px 15px;border-radius:980px;border:0;background:#ededf0;color:var(--ink);cursor:pointer;transition:background .15s}
+  .chip:hover{background:#e0e0e5}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .search,.sel{font-size:15px;padding:10px 14px;border:0;border-radius:12px;background:var(--bg);color:var(--ink)}
+  .search{flex:1;min-width:180px} .sel{font-weight:500;min-width:150px;cursor:pointer}
+  .navbtn{width:38px;height:38px;border-radius:50%;border:0;background:#ededf0;font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+  .navbtn:hover{background:#e0e0e5} .navbtn:disabled{opacity:.3;cursor:default}
+  .monthpick{display:flex;gap:8px;align-items:center}
 
-  .tablewrap{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--radius)}
-  table{width:100%;border-collapse:collapse;min-width:560px}
-  th{position:sticky;top:0;background:#f2f5f4;text-align:left;font:600 14px "Barlow",sans-serif;padding:9px 12px;border-bottom:1px solid var(--line);z-index:1;white-space:nowrap}
-  td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tablewrap{overflow:auto;max-height:640px;border-radius:12px}
+  table{width:100%;border-collapse:collapse}
+  th{position:sticky;top:0;background:var(--card);text-align:left;font-size:12px;font-weight:600;color:var(--mut);padding:10px 14px 10px 0;border-bottom:1px solid var(--line);z-index:1;white-space:nowrap}
+  td{padding:14px 14px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
   tr:last-child td{border-bottom:0}
-  td.c{text-align:center} td.strong{font-weight:600} td.muted,.dim{color:var(--muted)}
+  td.c{text-align:center} td.strong{font-weight:600} td.muted,.dim{color:var(--mut)}
   td ul{margin:0;padding-left:16px}
-  tr.act td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
-  .empty{padding:28px;text-align:center;color:var(--muted)}
+  tr.act td:first-child{box-shadow:inset 3px 0 0 var(--o);padding-left:12px}
+  tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--r);padding-left:12px}
+  tr.done td{color:#8a8a8f}
+  .empty{padding:32px;text-align:center;color:var(--mut)}
 
-  .pill{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px;padding:2px 9px;border-radius:12px;white-space:nowrap}
-  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.act{background:var(--act-bg);color:var(--act)}
-  .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.prog{background:var(--prog-bg);color:var(--prog)}
-  .pill.neu{background:var(--neu-bg);color:var(--neu)} .pill.code{background:var(--head);color:#fff;border-radius:4px}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12.5px;padding:3px 10px;border-radius:980px;white-space:nowrap;letter-spacing:0}
+  .pill.ok{background:#e3f6e8;color:var(--ok)} .pill.act{background:#fff1d6;color:var(--act)}
+  .pill.bad{background:#ffe3e0;color:var(--bad)} .pill.prog{background:#e1efff;color:var(--prog)}
+  .pill.neu{background:#ededf0;color:#515154}
+  .pill.yel{background:#fff4c2;color:#7a5a00} .pill.org{background:#ffe6cc;color:#a34700} .pill.pnk{background:#ffe0e6;color:#b3173f}
+  .pill.c-high{background:#d70015;color:#fff} .pill.c-med{background:#fff4c2;color:#7a5a00} .pill.c-low{background:#e3f6e8;color:var(--ok)}
+  .pill.k-proj{background:#ffe9d1;color:#a35200} .pill.k-mnt{background:#dfeeff;color:#0058b8}
+  .pill.code{background:var(--ink);color:#fff;border-radius:8px;padding:3px 9px}
   .due{display:block;font-size:12.5px;margin-top:2px}
-  .due.bad{color:var(--bad)} .due.act{color:var(--act)} .due.neu{color:var(--muted)}
-  .bar2{height:8px;background:#e3e8e6;border-radius:4px;overflow:hidden;min-width:80px;flex:1}
-  .bar2 i{display:block;height:100%;background:var(--ok)}
-  .pct{display:flex;align-items:center;gap:8px} .pct b{font-weight:600;min-width:38px}
+  .due.bad{color:var(--bad)} .due.act{color:var(--act)} .due.neu{color:var(--mut)} .due.ok{color:var(--ok)}
+  .bar2{height:6px;background:#e5e5ea;border-radius:3px;overflow:hidden;min-width:70px;flex:1}
+  .bar2 i{display:block;height:100%;background:var(--blue);border-radius:3px}
+  .bar2 i.full{background:var(--g)}
+  .pct{display:flex;align-items:center;gap:10px} .pct b{font-weight:600;min-width:38px;font-variant-numeric:tabular-nums}
 
-  .pill.yel{background:#fbefc0;color:#7a5b00} .pill.org{background:#fde0bd;color:#9a4a00} .pill.pnk{background:#fbd9de;color:#a1273a}
-  .pill.c-high{background:#b3261e;color:#fff} .pill.c-med{background:#f2c200;color:#3d3000} .pill.c-low{background:#1e7a3c;color:#fff}
-  .pill.k-proj{background:#f6b25f;color:#4a2b00} .pill.k-mnt{background:#2a63c9;color:#fff}
-  .kpi.yel strong{color:#8a6a00} .kpi.org strong{color:#c0620a} .kpi.pnk strong{color:#a1273a}
-  tr.hi td:first-child{box-shadow:inset 4px 0 0 #b3261e} tr.done td{color:#6a777b}
-  .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px}
-  .hb{display:grid;grid-template-columns:96px 1fr 28px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
-  .hb .ht{height:12px;background:#e3e8e6;border-radius:6px;overflow:hidden}
-  .hb .ht i{display:block;height:100%} .hb b{text-align:right}
-  .donut{position:relative;width:190px;height:190px;margin:4px auto 14px}
+  /* attendance list (narrow) */
+  .people{list-style:none;margin:0;padding:0}
+  .people li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .people li:last-child{border-bottom:0}
+  .people b{display:block;font-weight:600} .people small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+
+  .donut{position:relative;width:190px;height:190px;margin:4px auto 18px}
   .donut svg{transform:rotate(-90deg)}
   .donut .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-  .donut .c strong{font:700 44px/1 "Barlow Condensed",sans-serif}
-  .donut .c span{font-size:13px;color:var(--muted)}
+  .donut .c strong{font-size:44px;line-height:1;font-weight:600;letter-spacing:-.04em}
+  .donut .c span{font-size:13px;color:var(--mut)}
   .trend{display:flex;align-items:flex-end;gap:14px;height:150px;overflow-x:auto;padding-top:6px}
   .col{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit}
-  .col .bars{display:flex;flex-direction:column;justify-content:flex-end;flex:1;width:100%;align-items:center}
-  .col .bars i{display:block;width:34px} .col .bars .a{background:var(--amber)} .col .bars .o{background:var(--ok)}
-  .col small{margin-top:4px;font-size:12px;color:var(--muted);white-space:nowrap}
-  .col[aria-current="true"] small{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink)}
-  .col .n{font:600 14px "Barlow Condensed",sans-serif;margin-bottom:2px}
-  .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:10px}
-  .legend i{display:inline-block;width:10px;height:10px;margin-right:5px}
-  .meta{display:flex;flex-wrap:wrap;gap:4px 24px;color:var(--muted);font-size:14px;margin-bottom:12px}
+  .col .bars{display:flex;flex-direction:column;justify-content:flex-end;flex:1;width:100%;align-items:center;gap:2px}
+  .col .bars i{display:block;width:30px;border-radius:6px} .col .bars .a{background:var(--o)} .col .bars .o{background:var(--g)}
+  .col small{margin-top:6px;font-size:12px;color:var(--mut);white-space:nowrap}
+  .col[aria-current="true"] small{color:var(--ink);font-weight:600}
+  .col .n{font-size:13px;font-weight:600;margin-bottom:3px}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:12px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 28px;color:var(--mut);font-size:14px;margin-bottom:18px}
   .meta b{color:var(--ink);font-weight:600}
-  footer{margin-top:18px;font-size:13px;color:var(--muted)}
+  .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px}
+  .hb{display:grid;grid-template-columns:96px 1fr 28px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+  .hb .ht{height:8px;background:#e5e5ea;border-radius:4px;overflow:hidden}
+  .hb .ht i{display:block;height:100%;border-radius:4px} .hb b{text-align:right;font-weight:600}
+  footer{margin-top:28px;font-size:13px;color:var(--mut)}
   @media print{.bar,#drawer,#scrim,.tools,.notice{display:none!important} body{background:#fff} .tablewrap{max-height:none;overflow:visible}}
 </style>
 </head>
@@ -120,16 +140,17 @@
 
 <header class="bar">
   <button class="iconbtn" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 5h18M2 11h18M2 17h18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
   </button>
   <div class="brand">C&amp;S TSM</div>
   <div class="pagename" id="pageName"></div>
-  <button class="refresh" id="refresh">Refresh data</button>
+  <button class="refresh" id="refresh">Refresh</button>
 </header>
 
 <div id="scrim" hidden></div>
 <nav id="drawer" aria-label="Main menu">
-  <h2>C&amp;S TSM</h2>
+  <div class="top"><span>C&amp;S TSM</span>
+    <button class="iconbtn" id="closeNav" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
   <div class="nav" id="nav"></div>
 </nav>
 
@@ -137,11 +158,9 @@
 
 <script>
 /* =====================  SETTINGS  =====================
-   The Google Sheet must be shared as "Anyone with the link can view".
-   Each page reads one tab by its exact name.
-   To add a new month, add one line to `months` (label + exact tab name).
-   If a tab loads empty, replace `tab` with `url` (a "Publish to web" CSV link). */
-const SHEET_ID = "14IKfxOQM2tUZLHQ1-zywKMF9hnUIDWYjT2yci-9XsEU";
+   Each page reads one published Google Sheets tab (File > Share > Publish to web > CSV).
+   To add a new month: publish the new tab, copy the number after "gid=" in its link,
+   and add one line to `months`. */
 const PUB = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRabotcdqer1_52Uik03EzNlz2hlLOOdOK1s3JgOgRgHxMvCoyDeQdesJW--_ProSyghLYnryGc3M_7/pub?single=true&output=csv&gid=";
 const SOURCES = {
   dma:     { tab: "DMA",           url: PUB + "98718426" },
@@ -149,35 +168,36 @@ const SOURCES = {
   months: [
     { label: "November 2026", tab: "November 26", url: PUB + "0" },
     { label: "December 2026", tab: "December 26", url: PUB + "568064780" },
-    /* New month: publish the tab (File > Share > Publish to web > CSV), then add
+    /* New month example:
        { label: "January 2027", tab: "January 27", url: PUB + "<gid number from the link>" }, */
   ],
 };
 
-/* Saved sample of the DMA tab (6 Dec 2026), shown only if the live sheet cannot be reached. */
-const DMA_SAMPLE = `Daily Maintenance Activities,,,,,
-Date:,6/12/2026,,,,
-Day:,Sunday,,,,
-Attendance:,,Leave application for December:,,,
-Kamil,Present,20 & 21,,,
-Malek,Present,,,,
-Taufiq,Present,24,,,
-Ubaidi,Present,7,,,
-Amirul,RDO,,,,
-Amir,RDO,,,,
-Shahrul,Present,1 & 2,,,
-Alma,RDO,,,,
-,,,,,
-,,,,,
-PIC,Manpower,Job Description,Mtnc. Code,Equipment,Due Date
-Ubaidi,2,To fabricate DS401 raised platform,PR,DS401,10/12/2026
-Taufiq,1,To replace Tivar with rubber block,CM,MP,11/12/2026
-Shahrul,1,Scaffolding erection for DS401 new pipe routing,PR,DS401,12/12/2026`;
+/* Saved sample of the DMA tab (7 Dec 2026), shown only if the live sheet cannot be reached. */
+const DMA_SAMPLE = `Daily Maintenance Activities,,,,,,
+Date:,7/12/2026,,,,,
+Day:,Monday,,,,,
+Attendance:,,Dec 26 Leave,,,,
+Kamil,Present,20 & 21,,,,
+Malek,Present,,,,,
+Taufiq,Present,24,,,,
+Ubaidi,AL,7,,,,
+Amirul,Present,,,,,
+Amir,Present,,,,,
+Shahrul,Present,1 & 2,,,,
+Alma,MC,,,,,
+,,,,,,
+,,,,,,
+PIC,Mtnc. Code,Job Description,,Equipment,Due Date,Due Date
+Amir,PR,To fabricate DS401 raised platform,,DS401,05/12/2026,80%
+Taufiq,CM,To replace Tivar with rubber block,,MP,10/12/2026,5%
+Shahrul,PR,Scaffolding erection for DS401 new pipe routing,,DS401,12/12/2026,0%
+Amirul,CM,Rectify throat bush for spare,,PU401 & PU301,11/12/2026,0%
+Malek,PR,Urgent request by Plant; fishing net for pontoon,,PWP,07/12/2026,0%`;
 
 /* =====================  HELPERS  ===================== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const gviz = tab => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(tab)}`;
 
 function parseCSV(text){
   const rows=[]; let row=[], cell="", q=false;
@@ -208,26 +228,29 @@ function statusClass(s){
   if(/complet|done|closed|finish|^ok$|present/.test(s)) return "ok";
   if(/hold|delay|overdue|block|late|reject|cancel/.test(s)) return "bad";
   if(/progress|ongoing|working|partial|started/.test(s)) return "prog";
-  if(/pending|open|not start|wait|plan|action|leave|^mc$|absent/.test(s)) return "act";
+  if(/pending|open|not start|wait|plan|action|leave|^mc$|^al$|absent/.test(s)) return "act";
   return "neu";
 }
 const cache = {};
 async function getText(src, force){
-  const url = src.url || gviz(src.tab);
+  const url = src.url;
   if(!force && cache[url]) return cache[url];
   const r = await fetch(url,{cache:"no-store"});
   if(!r.ok) throw new Error("HTTP "+r.status);
   const t = await r.text();
-  if(/^\s*<(!doctype|html)/i.test(t)) throw new Error("the sheet is not shared or the tab name is wrong");
+  if(/^\s*<(!doctype|html)/i.test(t)) throw new Error("the link did not return CSV");
   cache[url]=t; return t;
 }
 const stamp = () => new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-const view = html => { $("view").innerHTML = html; };
-const errBox = (what,e) => `<div class="notice err"><b>Could not load ${esc(what)}</b> (${esc(e.message||e)}). Check that the sheet is shared as “Anyone with the link can view” and that the tab name in the settings matches exactly.</div>`;
+const view = html => { $("view").innerHTML = `<div class="fade">${html}</div>`; };
+const errBox = (what,e) => `<div class="notice err"><b>Could not load ${esc(what)}</b> (${esc(e.message||e)}). Check that the tab is still published to the web as CSV and that the link in the settings is correct.</div>`;
+const pctNum = v => { const m=/^(-?\d+(?:\.\d+)?)\s*%$/.exec((v||"").trim()); return m?Math.max(0,Math.min(100,parseFloat(m[1]))):null; };
 
 /* =====================  PAGE 1: DMA  ===================== */
+const ROLE_ORDER=["pic","job","code","equip","mp","due","progress","other"];
+const ROLE_LABEL={pic:"PIC",job:"Job description",equip:"Equipment",mp:"Manpower",due:"Due date",progress:"Progress"};
 function parseDMA(text){
-  const rows=parseCSV(text), out={date:"",day:"",leaveLabel:"Leave applied",people:[],head:[],jobs:[]};
+  const rows=parseCSV(text), out={date:"",day:"",leaveLabel:"Leave",people:[],cols:[],jobs:[]};
   let ai=-1, ji=-1;
   rows.forEach((r,i)=>{
     const a=(r[0]||"").toLowerCase();
@@ -238,9 +261,25 @@ function parseDMA(text){
   });
   if(ai>=0) for(let i=ai+1;i<rows.length&&rows[i][0];i++) out.people.push({name:rows[i][0],status:rows[i][1]||"",leave:rows[i][2]||""});
   if(ji>=0){
-    let h=rows[ji].slice(); while(h.length&&!h[h.length-1]) h.pop();
-    out.head=h;
-    for(let i=ji+1;i<rows.length&&!blank(rows[i]);i++) out.jobs.push(rows[i].slice(0,h.length));
+    const hr=rows[ji], body=[];
+    for(let i=ji+1;i<rows.length&&!blank(rows[i]);i++) body.push(rows[i]);
+    for(let c=0;c<hr.length;c++){
+      const h=hr[c]||"", vals=body.map(r=>r[c]||"").filter(Boolean);
+      if(!h&&!vals.length) continue;
+      let role="other";
+      if(vals.length&&vals.every(v=>pctNum(v)!==null)) role="progress";      /* decided by the values, so a mislabeled heading still works */
+      else if(vals.length&&vals.every(v=>parseDMY(v))) role="due";
+      else if(/^pic/i.test(h)) role="pic";
+      else if(/code/i.test(h)) role="code";
+      else if(/job|descr/i.test(h)) role="job";
+      else if(/equip/i.test(h)) role="equip";
+      else if(/manpower/i.test(h)) role="mp";
+      else if(/progress|%/i.test(h)) role="progress";
+      else if(/due/i.test(h)) role="due";
+      out.cols.push({c,h,role});
+    }
+    out.cols.sort((a,b)=>ROLE_ORDER.indexOf(a.role)-ROLE_ORDER.indexOf(b.role)||a.c-b.c);
+    out.jobs=body;
   }
   return out;
 }
@@ -253,19 +292,28 @@ function dueBadge(due, base){
   return `<span class="due ${n<=2?"act":"neu"}">Due in ${n} d</span>`;
 }
 function renderDMAView(d, notice){
+  const total=d.people.length;
   const present=d.people.filter(p=>/present/i.test(p.status)).length;
-  const rdo=d.people.filter(p=>/rdo|rest/i.test(p.status)).length;
-  const other=d.people.length-present-rdo;
-  const mpIdx=d.head.findIndex(h=>/manpower/i.test(h));
-  const mp=mpIdx>=0?d.jobs.reduce((s,r)=>s+(parseFloat(r[mpIdx])||0),0):null;
+  const others={}; d.people.filter(p=>!/present/i.test(p.status)&&p.status).forEach(p=>others[p.status]=(others[p.status]||0)+1);
+  const col=r=>d.cols.find(c=>c.role===r);
+  const pc=col("progress"), dc=col("due"), mc=col("mp");
+  const progOf=r=>pc?pctNum(r[pc.c]):null;
+  const isDone=r=>progOf(r)>=100;
+  const overdue=dc?d.jobs.filter(r=>{const x=parseDMY(r[dc.c]),b=parseDMY(d.date);return x&&b&&x<b&&!isDone(r);}).length:0;
+  const pcts=pc?d.jobs.map(progOf).filter(v=>v!==null):[];
+  const avg=pcts.length?Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length):null;
+  const mp=mc?d.jobs.reduce((s,r)=>s+(parseFloat(r[mc.c])||0),0):null;
   const dt=parseDMY(d.date);
-  const cell=(h,v)=>{
-    if(/due/i.test(h)) return `<td>${esc(fmtDate(v))}${dueBadge(v,d.date)}</td>`;
-    if(/code/i.test(h)) return `<td>${v?`<span class="pill code">${esc(v)}</span>`:""}</td>`;
-    if(/manpower/i.test(h)) return `<td class="c">${esc(v)}</td>`;
-    if(/^pic/i.test(h)) return `<td class="strong">${esc(v)}</td>`;
-    if(/status/i.test(h)) return `<td><span class="pill ${statusClass(v)}">${esc(v)}</span></td>`;
-    return `<td>${esc(v).replace(/\n/g,"<br>")}</td>`;
+  const cell=(c,r)=>{
+    const v=r[c.c]||"";
+    switch(c.role){
+      case "due": return `<td style="white-space:nowrap">${esc(fmtDate(v))}${isDone(r)?'<span class="due ok">Completed</span>':dueBadge(v,d.date)}</td>`;
+      case "code": return `<td>${v?`<span class="pill code">${esc(v)}</span>`:""}</td>`;
+      case "mp": return `<td class="c">${esc(v)}</td>`;
+      case "pic": return `<td class="strong">${esc(v)}</td>`;
+      case "progress":{const x=pctNum(v); return x===null?`<td class="muted">–</td>`:`<td><div class="pct"><b>${Math.round(x)}%</b><div class="bar2" role="progressbar" aria-valuenow="${Math.round(x)}" aria-valuemin="0" aria-valuemax="100"><i class="${x>=100?"full":""}" style="width:${x}%"></i></div></div></td>`;}
+      default: return `<td>${esc(v).replace(/\n/g,"<br>")}</td>`;
+    }
   };
   view(`
     <div class="pagehead"><div>
@@ -273,37 +321,31 @@ function renderDMAView(d, notice){
       <p>${esc(d.day)}${d.day&&d.date?", ":""}${esc(dt?dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):d.date)}</p>
     </div></div>
     ${notice?`<div class="notice">${notice}</div>`:""}
-    <div class="grid">
-      <div class="stack">
-        <section class="panel"><h2>Manpower today</h2>
-          <div class="kpis">
-            <div class="kpi ok"><strong>${present}</strong><span>Present</span></div>
-            <div class="kpi"><strong>${rdo}</strong><span>RDO</span></div>
-            ${other>0?`<div class="kpi act"><strong>${other}</strong><span>Other</span></div>`:""}
-            <div class="kpi prog"><strong>${d.jobs.length}</strong><span>Jobs planned</span></div>
-            ${mp!==null?`<div class="kpi"><strong>${mp}</strong><span>Manpower assigned</span></div>`:""}
-          </div>
-        </section>
-        <section class="panel"><h2>Attendance</h2>
-          <div class="tablewrap" style="max-height:none"><table style="min-width:0">
-            <thead><tr><th>Name</th><th>Status</th><th>${esc(d.leaveLabel)}</th></tr></thead>
-            <tbody>${d.people.map(p=>`<tr><td class="strong">${esc(p.name)}</td><td><span class="pill ${statusClass(p.status)}">${esc(p.status)}</span></td><td class="muted">${esc(p.leave)||"–"}</td></tr>`).join("")}</tbody>
-          </table></div>
-        </section>
-      </div>
+    <div class="kpis" style="margin-bottom:16px">
+      <div class="kpi ok"><strong>${present}</strong><span>Present${total?` of ${total}`:""}</span></div>
+      ${Object.entries(others).map(([s,n])=>`<div class="kpi ${statusClass(s)==="act"?"act":""}"><strong>${n}</strong><span>${esc(s)}</span></div>`).join("")}
+      <div class="kpi prog"><strong>${d.jobs.length}</strong><span>Jobs planned</span></div>
+      ${overdue>0?`<div class="kpi bad"><strong>${overdue}</strong><span>Overdue</span></div>`:""}
+      ${avg!==null?`<div class="kpi"><strong>${avg}%</strong><span>Average progress</span></div>`:""}
+      ${mp!==null?`<div class="kpi"><strong>${mp}</strong><span>Manpower assigned</span></div>`:""}
+    </div>
+    <div class="grid rev">
       <section class="panel"><h2>Works planned for the day</h2>
         <div class="tools"><input class="search" id="q" type="search" placeholder="Search PIC, job or equipment" aria-label="Search jobs"></div>
         <div class="tablewrap"><table>
-          <thead><tr>${d.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>
+          <thead><tr>${d.cols.map(c=>`<th>${esc(ROLE_LABEL[c.role]||c.h)}</th>`).join("")}</tr></thead>
           <tbody id="jobrows"></tbody>
         </table><div class="empty" id="jobempty" hidden>No jobs match.</div></div>
       </section>
+      <section class="panel"><h2>Attendance</h2>
+        <ul class="people">${d.people.map(p=>`<li><div><b>${esc(p.name)}</b>${p.leave?`<small>${esc(d.leaveLabel)}: ${esc(p.leave)}</small>`:""}</div><span class="pill ${statusClass(p.status)}">${esc(p.status)}</span></li>`).join("")}</ul>
+      </section>
     </div>
-    <footer>Source: Google Sheets, tab “${esc(SOURCES.dma.tab)}”. Loaded ${stamp()}.</footer>`);
+    <footer>Source: Google Sheets, DMA tab. Loaded ${stamp()}.</footer>`);
   const draw=()=>{
     const q=$("q").value.toLowerCase();
     const list=d.jobs.filter(r=>!q||r.join(" ").toLowerCase().includes(q));
-    $("jobrows").innerHTML=list.map(r=>`<tr>${d.head.map((h,i)=>cell(h,r[i]||"")).join("")}</tr>`).join("");
+    $("jobrows").innerHTML=list.map(r=>`<tr>${d.cols.map(c=>cell(c,r)).join("")}</tr>`).join("");
     $("jobempty").hidden=list.length>0;
   };
   $("q").oninput=draw; draw();
@@ -313,7 +355,7 @@ async function pageDMA(force){
     renderDMAView(parseDMA(await getText(SOURCES.dma,force)));
   }catch(e){
     renderDMAView(parseDMA(DMA_SAMPLE),
-      `<b>Live data not available</b> (${esc(e.message)}). Showing a saved sample from 6 Dec 2026. Check that the sheet is shared as “Anyone with the link can view”.`);
+      `<b>Live data not available</b> (${esc(e.message)}). Showing a saved sample from 7 Dec 2026.`);
   }
 }
 
@@ -334,10 +376,10 @@ const pStatus   = v => /complet|done|closed/i.test(v)?"ok":/progress|ongoing/i.t
 const isDone    = v => /complet|done|closed/i.test(v||"");
 function barsHTML(items){
   const max=Math.max(1,...items.map(i=>i[1]));
-  return items.map(([l,c,col])=>`<div class="hb"><span class="hl">${esc(l)}</span><span class="ht"><i style="width:${c/max*100}%;background:${col}"></i></span><b>${c}</b></div>`).join("")||`<div class="dim">None</div>`;
+  return items.map(([l,c,col])=>`<div class="hb"><span>${esc(l)}</span><span class="ht"><i style="width:${c/max*100}%;background:${col}"></i></span><b>${c}</b></div>`).join("")||`<div class="dim">None</div>`;
 }
 function renderPending(p){
-  if(!p.head.length){ view(`<div class="pagehead"><div><h1>Pending Items</h1></div></div><div class="notice err">The “${esc(SOURCES.pending.tab)}” tab looks empty.</div>`); return; }
+  if(!p.head.length){ view(`<div class="pagehead"><div><h1>Pending Items</h1></div></div><div class="notice err">The Pending Items tab looks empty.</div>`); return; }
   const find=re=>p.head.findIndex(h=>re.test(h));
   const I={no:find(/^no\b|^#/i),date:find(/date/i),prob:find(/problem|statement|description|item/i),cat:find(/categor|type/i),
            crit:find(/critic|priorit|severity/i),st:find(/status/i),upd:find(/update|remark|comment/i)};
@@ -355,43 +397,41 @@ function renderPending(p){
   const crits=["High","Medium","Low"].filter(c=>rows.some(r=>get(r,"crit").toLowerCase()===c.toLowerCase()));
   const critRank=v=>/high/i.test(v)?0:/med/i.test(v)?1:/low/i.test(v)?2:3;
   const S={f:"all",cat:"all",crit:"all",q:"",sort:"sheet"};
-  const kcol={ok:"ok","yel":"yel","org":"org","pnk":"pnk"};
+  const stColor={ok:"#34c759",yel:"#ffcc00",org:"#ff9500",pnk:"#ff375f",neu:"#8e8e93"};
   view(`
     <div class="pagehead"><div><h1>Pending Items</h1><p>${esc(p.title)||"Open jobs, criticality and latest updates"}</p></div></div>
-    <div class="panel" style="margin-bottom:16px"><div class="kpis">
+    <div class="kpis" style="margin-bottom:16px">
       <div class="kpi"><strong>${rows.length}</strong><span>Total items</span></div>
       <div class="kpi prog"><strong>${open.length}</strong><span>Open</span></div>
-      <div class="kpi bad"><strong>${openHigh}</strong><span>Open – High criticality</span></div>
-      ${statuses.map(s=>`<div class="kpi ${kcol[pStatus(s)]||""}"><strong>${cnt(s)}</strong><span>${esc(s)}</span></div>`).join("")}
-    </div></div>
+      <div class="kpi bad"><strong>${openHigh}</strong><span>Open, high criticality</span></div>
+      ${statuses.map(s=>`<div class="kpi ${pStatus(s)}"><strong>${cnt(s)}</strong><span>${esc(s)}</span></div>`).join("")}
+    </div>
     <div class="three">
-      <section class="panel"><h2>By status</h2>${barsHTML(statuses.map(s=>[s,cnt(s),{ok:"#2c7a58",yel:"#e8a317",org:"#e07b1a",pnk:"#d9566b",neu:"#8a979b"}[pStatus(s)]]))}</section>
-      <section class="panel"><h2>Open items by criticality</h2>${barsHTML(crits.map(c=>[c,open.filter(r=>get(r,"crit").toLowerCase()===c.toLowerCase()).length,{High:"#b3261e",Medium:"#e0b000",Low:"#1e7a3c"}[c]]))}</section>
-      <section class="panel"><h2>Open items by category</h2>${barsHTML(cats.map(c=>[c,open.filter(r=>get(r,"cat")===c).length,/project/i.test(c)?"#e8932f":/maint/i.test(c)?"#2a63c9":"#8a979b"]))}</section>
+      <section class="panel"><h2>By status</h2>${barsHTML(statuses.map(s=>[s,cnt(s),stColor[pStatus(s)]]))}</section>
+      <section class="panel"><h2>Open by criticality</h2>${barsHTML(crits.map(c=>[c,open.filter(r=>get(r,"crit").toLowerCase()===c.toLowerCase()).length,{High:"#ff3b30",Medium:"#ffcc00",Low:"#34c759"}[c]]))}</section>
+      <section class="panel"><h2>Open by category</h2>${barsHTML(cats.map(c=>[c,open.filter(r=>get(r,"cat")===c).length,/project/i.test(c)?"#ff9500":/maint/i.test(c)?"#0071e3":"#8e8e93"]))}</section>
     </div>
     <section class="panel">
-      <div class="tools">
-        <div class="chips" id="chips"></div>
-      </div>
+      <div class="tools"><div class="chips" id="chips"></div></div>
       <div class="tools">
         <input class="search" id="q" type="search" placeholder="Search problem statement or latest update" aria-label="Search items">
         ${I.cat>=0?`<select class="sel" id="fcat" aria-label="Job category"><option value="all">All categories</option>${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select>`:""}
         ${I.crit>=0?`<select class="sel" id="fcrit" aria-label="Criticality"><option value="all">All criticality</option>${crits.map(c=>`<option>${esc(c)}</option>`).join("")}</select>`:""}
         ${I.crit>=0?`<select class="sel" id="sort" aria-label="Sort"><option value="sheet">Sheet order</option><option value="crit">Highest criticality first</option></select>`:""}
       </div>
-      <div class="tablewrap"><table style="min-width:900px"><thead><tr>
-        ${I.no>=0?"<th>No</th>":""}${I.date>=0?"<th>Date issued</th>":""}${I.prob>=0?"<th style='min-width:260px'>Problem statement</th>":""}
+      <div class="tablewrap"><table style="min-width:860px"><thead><tr>
+        ${I.no>=0?"<th>No</th>":""}${I.date>=0?"<th>Date issued</th>":""}${I.prob>=0?"<th style='min-width:240px'>Problem statement</th>":""}
         ${I.cat>=0?"<th>Job category</th>":""}${I.crit>=0?"<th>Criticality</th>":""}${I.st>=0?"<th>Status</th>":""}
         ${extra.map(i=>`<th>${esc(p.head[i])}</th>`).join("")}${I.upd>=0?"<th style='min-width:240px'>Latest update</th>":""}
       </tr></thead><tbody id="prow"></tbody></table>
       <div class="empty" id="pempty" hidden>No items match this filter.</div></div>
-      <p class="dim" id="pcount" style="margin:8px 0 0;font-size:13px"></p>
+      <p class="dim" id="pcount" style="margin:10px 0 0;font-size:13px"></p>
     </section>
-    <footer>Source: Google Sheets, tab “${esc(SOURCES.pending.tab)}”. Loaded ${stamp()}.</footer>`);
+    <footer>Source: Google Sheets, Pending Items tab. Loaded ${stamp()}.</footer>`);
   const drawChips=()=>{
     if(I.st<0){$("chips").hidden=true;return;}
     const defs=[["all","All",rows.length],["open","Open only",open.length],...statuses.map(s=>[s,s,cnt(s)])];
-    $("chips").innerHTML=defs.map(([k,l,c])=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${S.f===k}">${esc(l)} (${c})</button>`).join("");
+    $("chips").innerHTML=defs.map(([k,l,c])=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${S.f===k}">${esc(l)} ${c}</button>`).join("");
     $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{S.f=b.dataset.k;drawChips();draw();});
   };
   const draw=()=>{
@@ -474,7 +514,7 @@ async function pageChecklist(force){
     $("clBody").innerHTML=`<div class="panel dim">Loading…</div>`;
     let d;
     try{ d=await loadM(i); }catch(e){ $("clBody").innerHTML=errBox(M[i].label,e); return; }
-    if(!d.items.length){ $("clBody").innerHTML=`<div class="notice err">No checklist rows found in tab “${esc(M[i].tab)}”. Rows need a number in the first column and the equipment name in the second.</div>`; return; }
+    if(!d.items.length){ $("clBody").innerHTML=`<div class="notice err">No checklist rows found in the ${esc(M[i].tab)} tab. Rows need a number in the first column and the equipment name in the second.</div>`; return; }
     const R=78,C=2*Math.PI*R,pct=d.total?d.okCount/d.total:0;
     $("clBody").innerHTML=`
       <div class="meta"><span>Inspection date: <b>${esc(d.date)||"–"}</b></span><span>Inspected by: <b>${esc(d.inspectedBy)||"–"}</b></span><span>Reviewed by: <b>${esc(d.reviewedBy)||"–"}</b></span></div>
@@ -482,25 +522,26 @@ async function pageChecklist(force){
         <div class="stack">
           <section class="panel"><h2>Status summary</h2>
             <div class="donut"><svg width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="${d.okCount} of ${d.total} items OK">
-              <circle cx="95" cy="95" r="${R}" fill="none" stroke="#e8a317" stroke-width="20"/>
-              <circle cx="95" cy="95" r="${R}" fill="none" stroke="#2c7a58" stroke-width="20" stroke-dasharray="${C*pct} ${C}"/></svg>
+              <circle cx="95" cy="95" r="${R}" fill="none" stroke="#ff9f0a" stroke-width="16"/>
+              <circle cx="95" cy="95" r="${R}" fill="none" stroke="#34c759" stroke-width="16" stroke-linecap="${pct>0&&pct<1?"round":"butt"}" stroke-dasharray="${C*pct} ${C}"/></svg>
               <div class="c"><strong>${Math.round(pct*100)}%</strong><span>items OK</span></div></div>
-            <div class="kpis"><div class="kpi"><strong>${d.total}</strong><span>Inspected</span></div>
+            <div class="kpis" style="grid-template-columns:repeat(3,1fr);gap:8px"><div class="kpi"><strong>${d.total}</strong><span>Inspected</span></div>
               <div class="kpi ok"><strong>${d.okCount}</strong><span>OK</span></div>
-              <div class="kpi act"><strong>${d.actCount}</strong><span>Action required</span></div></div>
+              <div class="kpi act"><strong>${d.actCount}</strong><span>Action</span></div></div>
           </section>
           <section class="panel" id="trendPanel" hidden><h2>Month by month</h2><div class="trend" id="trend"></div>
-            <div class="legend"><span><i style="background:var(--amber)"></i>Action required</span><span><i style="background:var(--ok)"></i>OK</span></div></section>
+            <div class="legend"><span><i style="background:var(--o)"></i>Action required</span><span><i style="background:var(--g)"></i>OK</span></div></section>
         </div>
         <section class="panel"><h2>Inspection items</h2>
-          <div class="tools"><div class="chips" id="chips"></div><input class="search" id="q" type="search" placeholder="Search equipment or findings" aria-label="Search"></div>
-          <div class="tablewrap"><table><thead><tr><th>No.</th><th>Equipment / Area</th><th>Status</th><th>Findings</th><th>Remarks / Action taken</th></tr></thead><tbody id="rows"></tbody></table>
+          <div class="tools"><div class="chips" id="chips"></div></div>
+          <div class="tools"><input class="search" id="q" type="search" placeholder="Search equipment or findings" aria-label="Search"></div>
+          <div class="tablewrap"><table style="min-width:620px"><thead><tr><th>No.</th><th>Equipment / Area</th><th>Status</th><th>Findings</th><th>Remarks / Action taken</th></tr></thead><tbody id="rows"></tbody></table>
           <div class="empty" id="empty" hidden>No items match this filter.</div></div>
         </section>
       </div>`;
     const chips=()=>{
       const defs=[["all","All",d.total],["act","Action required",d.actCount],["ok","OK",d.okCount]];
-      $("chips").innerHTML=defs.map(([k,l,n])=>`<button class="chip" data-k="${k}" aria-pressed="${f===k}">${l} (${n})</button>`).join("");
+      $("chips").innerHTML=defs.map(([k,l,n])=>`<button class="chip" data-k="${k}" aria-pressed="${f===k}">${l} ${n}</button>`).join("");
       $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{f=b.dataset.k;chips();rows();});
     };
     const rows=()=>{
@@ -559,6 +600,7 @@ function go(id,force){
 $("nav").innerHTML=PAGES.map(p=>`<button data-id="${p.id}">${esc(p.name)}<small>${esc(p.sub)}</small></button>`).join("");
 $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{ setDrawer(false); go(b.dataset.id); });
 $("burger").onclick=()=>setDrawer(true);
+$("closeNav").onclick=()=>setDrawer(false);
 $("scrim").onclick=()=>setDrawer(false);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("drawer").classList.contains("open")) setDrawer(false); });
 $("refresh").onclick=()=>{ Object.keys(cache).forEach(k=>delete cache[k]); go(current,true); };
